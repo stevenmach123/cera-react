@@ -3,9 +3,10 @@ import type { ChangeEvent, FormEvent } from 'react';
 import { useLocation } from 'react-router-dom';
 import './ContactSection.scss';
 
-type PreferContact = 'email' | 'zalo';
+type PreferContact = 'email' | 'zalo'|'';
 
 const preferContactOptions: { value: PreferContact; label: string }[] = [
+  {value:'',label:'Chọn'},
   { value: 'email', label: 'Email' },
   { value: 'zalo', label: 'Zalo' },
 ];
@@ -59,27 +60,43 @@ interface FormState {
   content: string;
   customSubject: string;
 }
+type FormField = keyof FormState;
+interface FormErrors extends Record<FormField, string> {
+  subject: string;
+  preferContact: string;
+}
 
-const emptyForm: FormState = {
+const emptyForm:FormState = {
   name: '',
   email: '',
   phone: '',
   content: '',
   customSubject: '',
-};
+}
+const formBool:FormErrors = {
+  name: '',
+  email: '',
+  phone: '',
+  content: '',
+  customSubject: '',
+  subject: '',
+  preferContact: '',
+}
 
 export default function ContactSection() {
   const location = useLocation();
   const sectionRef = useRef<HTMLElement>(null);
 
-  const [preferContact, setPreferContact] = useState<PreferContact>('email');
+  const [preferContact, setPreferContact] = useState<PreferContact>('');
   const [subject, setSubject] = useState('');
   const [form, setForm] = useState<FormState>(emptyForm);
-  const [error, setError] = useState('');
   const [sent, setSent] = useState(false);
 
   const isCustomSubject = subject === OTHER_SUBJECT;
-
+const NAME_REGEX = /^[\p{L}][\p{L}\s'-]{1,}$/u; // chữ (có dấu tiếng Việt), tối thiểu 2 kí tự
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE_REGEX = /^\+?\d{9,11}$/;
+  
   // Scroll to the contact block when arriving with the #contact hash
   useEffect(() => {
     if (location.hash !== '#contact') return;
@@ -88,48 +105,63 @@ export default function ContactSection() {
     }, 80);
     return () => window.clearTimeout(timer);
   }, [location.hash, location.pathname, location.key]);
+  
 
+
+  const [errors,setErrorObject]  = useState<FormErrors>(formBool)
   const handleChange = (
     e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) => {
     const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
+    const trimmed = value.trim();
+    setForm((prev) => ({ ...prev, [name]: trimmed }));
+    setErrorObject((prev)=>{
+      let error ='';
+      if( name == 'name' && !NAME_REGEX.test(trimmed)){
+        error ='Tên dài hơn 1 kí tự và dùng chữ' 
+      }
+      else if(name=='email' && !EMAIL_REGEX.test(trimmed) ){
+        error ='Email không đúng định dạng (name@email.com)'
+      }
+     else if(name =='phone' && !PHONE_REGEX.test(trimmed)){
+        error =  'Số điện thoại chỉ gồm chữ số (9–11 chữ số)';
+      }
+      else if(name == 'content' && trimmed === ''){
+        error ='Vui lòng nhập nội dung';
+       } 
+      else if (name == 'customSubject' && isCustomSubject  && trimmed ==='') {
+        error = 'Vui lòng nhập chủ đề của bạn'
+      } 
+      return {...prev,[name]:error}
+  })
+  
+  };
+   const handlePreferChange = (value: PreferContact) => {
+    setPreferContact(value);
+    setErrorObject((prev) => ({ ...prev, preferContact: value !==''?'':'Vui lòng chọn phương thức liên hệ' }));
+  };
+  const handleSubjectChange = (value: string) => {
+    setSubject(value);
+    setErrorObject((prev) => ({
+      ...prev,
+      subject: value===''? 'Vui lòng chọn chủ đề':'',
+      customSubject: value == OTHER_SUBJECT && form.customSubject ===''? 'Vui lòng nhập chủ đề của bạn':''
+    }));
   };
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setError('');
-
-    if (!form.name.trim()) {
-      setError('Vui lòng cho chúng tôi biết tên của bạn.');
-      return;
-    }
-    if (!form.email.trim() && preferContact === 'email') {
-      setError('Vui lòng nhập địa chỉ email để chúng tôi có thể liên hệ lại với bạn.');
-      return;
-    }
-    if (!subject) {
-      setError('Vui lòng chọn một chủ đề.');
-      return;
-    }
-    if (isCustomSubject && !form.customSubject.trim()) {
-      setError('Vui lòng nhập chủ đề của riêng bạn.');
-      return;
-    }
-    if (!form.content.trim()) {
-      setError('Vui lòng cho chúng tôi biết thêm một vài chi tiết về yêu cầu của bạn.');
-      return;
-    }
-
+    const errorExist = Object.entries(errors).some(v=>v[1])
+    if(errorExist){setSent(false); return;}
     setSent(true);
-  };
+  };  
+  
 
   const resetForm = () => {
     setForm(emptyForm);
     setSubject('');
-    setPreferContact('email');
+    setPreferContact('');
     setSent(false);
-    setError('');
   };
 
   return (
@@ -185,7 +217,7 @@ export default function ContactSection() {
               </button>
             </div>
           ) : (
-            <form className="contactme-form" onSubmit={handleSubmit} noValidate>
+            <form className="contactme-form" onSubmit={handleSubmit} >
               <div className="contactme-row">
                 <div className="contactme-field">
                   <label className="contactme-label" htmlFor="contactme-name">
@@ -198,8 +230,13 @@ export default function ContactSection() {
                     className="contactme-input"
                     placeholder="Nhập họ và tên của bạn"
                     value={form.name}
-                    onChange={handleChange}
+                    onChange={handleChange} required
                   />
+                  {
+                  errors.name && <small className="contactme-error" role="alert">
+                    {errors.name}
+                  </small>
+                  }
                 </div>
 
                 <div className="contactme-field">
@@ -213,8 +250,13 @@ export default function ContactSection() {
                     className="contactme-input"
                     placeholder="name@email.com"
                     value={form.email}
-                    onChange={handleChange}
+                    onChange={handleChange} required
                   />
+                  { 
+                  errors.email && <small className="contactme-error" role="alert">
+                    {errors.email}
+                  </small>
+                  }
                 </div>
               </div>
 
@@ -230,8 +272,13 @@ export default function ContactSection() {
                     className="contactme-input"
                     placeholder="Nhập số điện thoại của bạn"
                     value={form.phone}
-                    onChange={handleChange}
+                    onChange={handleChange} required
                   />
+                   {errors.phone && (
+                    <small className="contactme-error" role="alert">
+                      {errors.phone}
+                    </small>
+                  )}
                 </div>
 
                 <div className="contactme-field">
@@ -243,7 +290,8 @@ export default function ContactSection() {
                       id="contactme-prefer"
                       className="contactme-input contactme-select"
                       value={preferContact}
-                      onChange={(e) => setPreferContact(e.target.value as PreferContact)}
+                      onChange={(e) => handlePreferChange(e.target.value as PreferContact)}
+                      required
                     >
                       {preferContactOptions.map((option) => (
                         <option key={option.value} value={option.value}>
@@ -252,6 +300,11 @@ export default function ContactSection() {
                       ))}
                     </select>
                   </div>
+                    {errors.preferContact && (
+                    <small className="contactme-error" role="alert">
+                      {errors.preferContact}
+                    </small>
+                  )}
                 </div>
               </div>
 
@@ -264,10 +317,8 @@ export default function ContactSection() {
                     id="contactme-subject"
                     className="contactme-input contactme-select"
                     value={subject}
-                    onChange={(e) => {
-                      setSubject(e.target.value);
-                      setError('');
-                    }}
+                    onChange={(e) => handleSubjectChange(e.target.value)}
+                    required
                   >
                     <option value="">Chọn chủ đề…</option>
                     {subjectOptions.map((option) => (
@@ -277,6 +328,11 @@ export default function ContactSection() {
                     ))}
                   </select>
                 </div>
+                 {errors.subject && 
+                  <small className="contactme-error" role="alert">
+                    {errors.subject}
+                  </small>
+                  }
               </div>
 
               {/* Appears only when "Yêu cầu khác" is chosen */}
@@ -293,7 +349,13 @@ export default function ContactSection() {
                     placeholder="Nhập chủ đề của riêng bạn tại đây…"
                     value={form.customSubject}
                     onChange={handleChange}
+                    required
                   />
+                    {errors.customSubject && (
+                    <small className="contactme-error" role="alert">
+                      {errors.customSubject}
+                    </small>
+                  )}
                 </div>
               )}
 
@@ -308,14 +370,16 @@ export default function ContactSection() {
                   placeholder="Hãy cho chúng tôi biết thêm về dự án, loại sản phẩm bạn quan tâm, số lượng, thời gian cần hoàn thành…"
                   value={form.content}
                   onChange={handleChange}
+                  required
                 />
+                  {errors.content && (
+                  <small className="contactme-error" role="alert">
+                    {errors.content}
+                  </small>
+                )}
               </div>
 
-              {error && (
-                <p className="contactme-error" role="alert">
-                  {error}
-                </p>
-              )}
+             
 
               <div className="contactme-actions">
                 <button type="submit" className="contactme-submit">
