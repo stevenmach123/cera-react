@@ -199,11 +199,8 @@ const PHONE_REGEX = /^\+?\d{9,11}$/;
 
         {/* Right: form panel */}
         <div className="contactme-form-panel">
-          <h3 className="contactme-form-title">Gửi tin nhắn cho chúng tôi</h3>
-          <p className="contactme-form-desc">
-            Hãy cho chúng tôi biết bạn cần gì, chuyên viên phù hợp sẽ liên hệ với bạn.
-          </p>
-
+          <h3 className="contactme-form-title">Gửi tin nhắn cho chúng tôi</h3> <br></br>
+        
           {sent ? (
             <div className="contactme-success" role="status">
               <span className="contactme-success-icon">&#10003;</span>
