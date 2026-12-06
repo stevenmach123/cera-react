@@ -7,16 +7,19 @@ import { CartProvider } from './context/CartContext.tsx'
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap-icons/font/bootstrap-icons.css';
 import { ProductProvider } from './context/ProductContext.tsx'
+import { UserProvider } from './context/UserContext.tsx'
 
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
-      <CartProvider>
-      <ProductProvider>
-        <App />
-        </ProductProvider>
-      </CartProvider>
+      <UserProvider>
+        <CartProvider>
+          <ProductProvider>
+            <App />
+          </ProductProvider>
+        </CartProvider>
+      </UserProvider>
     </BrowserRouter>
   </StrictMode>
 )

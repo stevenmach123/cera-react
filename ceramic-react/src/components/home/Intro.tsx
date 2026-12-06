@@ -79,7 +79,7 @@ export default function Intro() {
 
   return (
     <section className="intro-page">
-
+    {/* 
       <section>{
         Mapprod.map((item,index)=>
             <div key={index} className={item.org=="three"?"temp3":"temp2"}>{
@@ -89,7 +89,8 @@ export default function Intro() {
             }</div>    
         ) 
       }
-      </section>  
+      </section>   */}
+      
        <HeroSlider />
       <SearchRoom />
       <PopularContent />

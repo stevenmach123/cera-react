@@ -54,6 +54,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
         () => CartItems.reduce((sum, i) => sum + i.count, 0),
         [CartItems]
     );
+
+
+
+
+    
     const value: CartContextValue = {
         cartItems: CartItems,
         totalCount,

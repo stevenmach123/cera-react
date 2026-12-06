@@ -6,6 +6,9 @@ import PopularContent from './home/PopularContent';
 
 import './BaseLayout.scss';
 import { BigCates, SubCates } from '../types/data';
+import AuthModal from './auth/AuthModal';
+import UserSidebar from './auth/UserSideBar';
+import { useUser } from '../context/UserContext';
 
 interface Crumb {
   label: string;
@@ -16,6 +19,7 @@ export default function BaseLayout() {
   const [breadcrumbs, setBreadcrumbs] = useState<Crumb[]>([]);
   const navigate = useNavigate();
   const location = useLocation();
+  const { session, openAuth, openUserMenu } = useUser();
 
   function buildBreadcrumbs() {
     const segments = location.pathname.split('/').filter((s) => s);
@@ -75,15 +79,37 @@ export default function BaseLayout() {
             <Link to="/intro#contact" className="nav-link">
               Liên hệ
             </Link>
-            <a href="#" className="nav-link">
-              Đăng nhập
-            </a>
+            {session ? (
+              <a
+                href="#"
+                className="nav-link"
+                onClick={(e) => {
+                  e.preventDefault();
+                  openUserMenu();
+                }}
+              >
+                Chào {session.name}
+              </a>
+            ) : (
+              <a
+                href="#"
+                className="nav-link"
+                onClick={(e) => {
+                  e.preventDefault();
+                  openAuth();
+                }}
+              >
+                Đăng nhập
+              </a>
+            )}
           </div>
         </div>
       </nav>
 
       <SearchSection />
       <CartSidebar />
+      <AuthModal />
+      <UserSidebar />
 
       {breadcrumbs.length > 0 && (
         <div className="breadcrumb-container">
