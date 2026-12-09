@@ -232,6 +232,16 @@ export default function ValueTabs() {
 
             <h3 className="panel-headline"><span style={{fontSize:'2.5rem',fontWeight:'400'}}>2.</span> {active.headline}</h3>
             <p className="panel-sub">{active.subheadline}</p>
+
+            <ul className="feature-list">
+              {active.features.map((f) => (
+                <li key={f} className="feature-item">
+                  <span className="feature-check">✓</span>
+                  {f}
+                </li>
+              ))}
+            </ul>
+
             {/*Carousel event start*/}
       <div
       className="event-carousel"
@@ -287,8 +297,11 @@ export default function ValueTabs() {
         </div>
             
 
-
+            
             {/*Carousel event end*/}
+
+         
+
             <div className="stats-row">
               {active.stats.map((stat) => (
                 <div className="stat-card" key={stat.label}>
@@ -297,14 +310,7 @@ export default function ValueTabs() {
                 </div>
               ))}
             </div>
-            <ul className="feature-list">
-              {active.features.map((f) => (
-                <li key={f} className="feature-item">
-                  <span className="feature-check">✓</span>
-                  {f}
-                </li>
-              ))}
-            </ul>
+            
           </div>
         )}
 
