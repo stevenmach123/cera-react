@@ -69,7 +69,7 @@ export default function AuthModal() {
           {tab === 'signup' && (
             <>
               <label>
-                Name
+                Họ và tên
                 <input
                   type="text"
                   value={name}
@@ -77,7 +77,7 @@ export default function AuthModal() {
                 />
               </label>
               <label>
-                Username
+                Tên đăng nhập
                 <input
                   type="text"
                   value={username}
@@ -88,7 +88,7 @@ export default function AuthModal() {
           )}
 
           <label>
-            Email address
+            Địa chỉ email
             <input
               type="email"
               value={email}
@@ -97,7 +97,7 @@ export default function AuthModal() {
           </label>
 
           <label>
-            Password
+            Mật khẩu
             <input
               type="password"
               value={password}
@@ -107,7 +107,7 @@ export default function AuthModal() {
 
           {tab === 'signup' && (
             <label>
-              Confirm Password
+              Xác nhận mật khẩu
               <input
                 type="password"
                 value={confirmPassword}
@@ -117,25 +117,25 @@ export default function AuthModal() {
           )}
 
           <button type="submit" className="auth-submit-btn">
-            Submit
+            Xác nhận
           </button>
 
           <p className="auth-switch">
-            {tab === 'signin' ? 'Need new account ?' : 'Already have an account ?'}{' '}
+            {tab === 'signin' ? 'Bạn cần tạo tài khoản mới ?' : 'Bạn cần tạo tài khoản mới ?'}{' '}
             <button
               type="button"
               className="auth-link"
               onClick={() => switchTab(tab === 'signin' ? 'signup' : 'signin')}
             >
-              {tab === 'signin' ? 'Sign up' : 'Sign In'}
+              {tab === 'signin' ? 'Đăng ký' : 'Đăng nhập'}
             </button>
           </p>
 
           {tab === 'signin' && (
             <p className="auth-switch">
-              Forgot your password ?{' '}
+              Quên mật khẩu ?{' '}
               <button type="button" className="auth-link">
-                Reset new password
+                Đặt lại mật khẩu
               </button>
             </p>
           )}

@@ -43,6 +43,7 @@
   .auth-tab {
     background: none;
     border: none;
+    display:none;
     padding: 0.5rem 1rem;
     font-size: 1.05rem;
     font-family: var(--font-serif);
@@ -51,6 +52,7 @@
     border-bottom: 2px solid transparent;
 
     &.active {
+      display:flex;
       color: var(--color-primary);
       border-bottom-color: var(--color-primary);
     }
